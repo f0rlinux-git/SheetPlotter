@@ -32,3 +32,5 @@ SheetPlotter Windows Exe/*.exe
 build/
 dist/
 *.egg-info/
+SheetPlotter Windows Exe/*.zip
+SheetPlotter Windows Exe/*.rar

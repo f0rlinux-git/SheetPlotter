@@ -27,5 +27,11 @@ dev = ["pytest>=8.0"]
 [project.scripts]
 sheetplotter = "core.cli:main"
 
+[project.urls]
+Homepage = "https://github.com/f0rlinux-git/SheetPlotter"
+Repository = "https://github.com/f0rlinux-git/SheetPlotter"
+Issues = "https://github.com/f0rlinux-git/SheetPlotter/issues"
+Releases = "https://github.com/f0rlinux-git/SheetPlotter/releases"
+
 [tool.setuptools]
 packages = ["core"]

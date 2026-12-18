@@ -1,5 +1,8 @@
 English | [Türkçe](README.tr.md)
 
+[![CI](https://github.com/f0rlinux-git/SheetPlotter/actions/workflows/ci.yml/badge.svg)](https://github.com/f0rlinux-git/SheetPlotter/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/f0rlinux-git/SheetPlotter)](https://github.com/f0rlinux-git/SheetPlotter/releases/latest)
+
 # SheetPlotter
 
 SheetPlotter is a local-first tool for inspecting, cleaning, charting, and turning messy CSV and Excel spreadsheets into A4 PDF reports. Built with Python, Streamlit, Pandas, Plotly, Matplotlib, and `fpdf2`, everything runs on your own machine with zero cloud uploads.
@@ -93,7 +96,7 @@ sheetplotter
 
 **Option A — Standalone `.exe` (No Python required)**
 
-Download `SheetPlotter.exe` from the [latest GitHub Release](https://github.com/f0rlinux-git/SheetPlotter/releases/latest) and double-click it. It starts a local server on `http://127.0.0.1:8501` and opens your browser automatically.
+Download `SheetPlotter.exe` or `SheetPlotter-Windows-v1.0.0.zip` from the [latest GitHub Release](https://github.com/f0rlinux-git/SheetPlotter/releases/latest) and double-click `SheetPlotter.exe`. It starts a local server on `http://127.0.0.1:8501` and opens your browser automatically.
 
 To rebuild `SheetPlotter.exe` locally into `SheetPlotter Windows Exe/`:
 

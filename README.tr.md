@@ -1,5 +1,8 @@
 [English](README.md) | Türkçe
 
+[![CI](https://github.com/f0rlinux-git/SheetPlotter/actions/workflows/ci.yml/badge.svg)](https://github.com/f0rlinux-git/SheetPlotter/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/f0rlinux-git/SheetPlotter)](https://github.com/f0rlinux-git/SheetPlotter/releases/latest)
+
 # SheetPlotter
 
 SheetPlotter; dağınık CSV ve Excel tablolarını yerel ortamda incelemek, temizlemek, grafikleştirmek ve A4 PDF raporlarına dönüştürmek için yazdığım bir araçtır. Python, Streamlit, Pandas, Plotly, Matplotlib ve `fpdf2` kullanır; verileriniz bilgisayarınızdan dışarı çıkmaz, buluta hiçbir dosya yüklenmez.
@@ -93,7 +96,7 @@ sheetplotter
 
 **Seçenek A — Tek Dosya `.exe` (Python gerekmez)**
 
-[Son GitHub Sürümü](https://github.com/f0rlinux-git/SheetPlotter/releases/latest) sayfasından `SheetPlotter.exe` dosyasını indirip çift tıklamanız yeterlidir. Yerelde `http://127.0.0.1:8501` adresinde sunucuyu başlatır ve tarayıcınızı otomatik açar.
+[Son GitHub Sürümü](https://github.com/f0rlinux-git/SheetPlotter/releases/latest) sayfasından `SheetPlotter.exe` veya `SheetPlotter-Windows-v1.0.0.zip` dosyasını indirip `SheetPlotter.exe` üzerine çift tıklamanız yeterlidir. Yerelde `http://127.0.0.1:8501` adresinde sunucuyu başlatır ve tarayıcınızı otomatik açar.
 
 `SheetPlotter.exe` dosyasını yerelde `SheetPlotter Windows Exe/` klasörüne yeniden derlemek için:
 

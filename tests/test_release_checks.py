@@ -69,3 +69,60 @@ def test_app_py_compiles_cleanly():
     app_path = ROOT / "app.py"
     assert app_path.is_file()
     py_compile.compile(str(app_path), doraise=True)
+
+
+def test_gitattributes_sh_lf():
+    gitattr = ROOT / ".gitattributes"
+    assert gitattr.is_file()
+    content = gitattr.read_text(encoding="utf-8")
+    assert "*.sh text eol=lf" in content
+
+
+def test_pyproject_urls_point_to_f0rlinux_git():
+    data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    urls = data["project"].get("urls", {})
+    assert urls, "pyproject.toml must define [project.urls]"
+    for key in ("Homepage", "Repository", "Issues", "Releases"):
+        assert key in urls, f"Missing [project.urls].{key}"
+        assert "github.com/f0rlinux-git/SheetPlotter" in urls[key]
+
+
+def test_github_workflows_exist_and_valid():
+    ci_path = ROOT / ".github" / "workflows" / "ci.yml"
+    rel_path = ROOT / ".github" / "workflows" / "release-windows-exe.yml"
+    assert ci_path.is_file()
+    assert rel_path.is_file()
+
+    ci_text = ci_path.read_text(encoding="utf-8")
+    assert "on:" in ci_text
+    assert "jobs:" in ci_text
+    assert "ubuntu-latest" in ci_text
+    assert "macos-latest" in ci_text
+    assert "windows-latest" in ci_text
+    assert "pytest" in ci_text
+
+    rel_text = rel_path.read_text(encoding="utf-8")
+    assert "on:" in rel_text
+    assert "jobs:" in rel_text
+    assert "windows-latest" in rel_text
+    assert "SheetPlotter.exe" in rel_text
+    assert "SheetPlotter-Windows-" in rel_text
+    assert "gh release" in rel_text
+
+    try:
+        import yaml  # type: ignore
+
+        ci_data = yaml.safe_load(ci_text)
+        rel_data = yaml.safe_load(rel_text)
+        assert isinstance(ci_data, dict) and "jobs" in ci_data
+        assert isinstance(rel_data, dict) and "jobs" in rel_data
+    except ImportError:
+        pass
+
+
+def test_no_stale_github_f0rlinux_links_in_readmes():
+    for rel in ("README.md", "README.tr.md", "SheetPlotter Windows Exe/README.md"):
+        p = ROOT / rel
+        assert p.is_file(), f"Missing {rel}"
+        text = p.read_text(encoding="utf-8")
+        assert "github.com/f0rlinux/" not in text, f"Stale github.com/f0rlinux/ URL in {rel}"
