@@ -17,6 +17,9 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Packaged Windows .exe (distributed via GitHub Releases)
+SheetPlotter Windows Exe/*.exe
+
 # Environment & generated outputs
 .env
 *.pdf

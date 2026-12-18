@@ -9,7 +9,7 @@ description = "Local-first CSV and Excel cleaner, interactive chart studio, and 
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
-authors = [{ name = "f0rlinux" }]
+authors = [{ name = "f0rlinux-git" }]
 dependencies = [
     "streamlit>=1.38.0",
     "pandas>=2.2.0",

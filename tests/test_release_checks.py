@@ -15,7 +15,7 @@ def test_license_mit_and_author():
     assert license_path.is_file()
     content = license_path.read_text(encoding="utf-8")
     assert "MIT" in content
-    assert "f0rlinux" in content
+    assert "f0rlinux-git" in content
 
 
 def test_pyproject_toml_valid_and_entrypoint():
@@ -27,7 +27,7 @@ def test_pyproject_toml_valid_and_entrypoint():
     assert project["name"].lower() == "sheetplotter"
 
     authors_text = str(project.get("authors", ""))
-    assert "f0rlinux" in authors_text
+    assert "f0rlinux-git" in authors_text
 
     scripts = project.get("scripts", {})
     assert scripts.get("sheetplotter") == "core.cli:main"

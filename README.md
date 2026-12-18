@@ -33,6 +33,16 @@ I did not want to upload internal budgets, sensor logs, or client price lists to
   - Registers Matplotlib's bundled `DejaVuSans` TrueType fonts so Turkish characters (`ğ`, `ş`, `ı`, `İ`, `ö`, `ü`, `ç`), `€`, and `R²` render properly across Linux, macOS, and Windows.
   - Uses Kaleido for static chart rendering when installed, and falls back to pure-Python Matplotlib rendering automatically so you do not need headless Chrome.
 
+## Screenshots
+
+| Overview (English) | Clean & Audit Log (Turkish) |
+|---|---|
+| ![Overview](docs/screenshots/overview-en.png) | ![Clean](docs/screenshots/clean-tr.png) |
+
+| Chart Studio (Turkish) |
+|---|
+| ![Charts](docs/screenshots/charts-tr.png) |
+
 ## Installation and Running
 
 Requires Python 3.10 or newer.
@@ -42,7 +52,7 @@ Requires Python 3.10 or newer.
 **Option A — Launcher script (recommended)**
 
 ```bash
-git clone https://github.com/f0rlinux/SheetPlotter.git
+git clone https://github.com/f0rlinux-git/SheetPlotter.git
 cd SheetPlotter
 chmod +x scripts/run.sh
 ./scripts/run.sh
@@ -64,7 +74,7 @@ sheetplotter
 **Option A — Launcher script (recommended)**
 
 ```bash
-git clone https://github.com/f0rlinux/SheetPlotter.git
+git clone https://github.com/f0rlinux-git/SheetPlotter.git
 cd SheetPlotter
 chmod +x scripts/run.sh
 ./scripts/run.sh
@@ -79,20 +89,28 @@ pip install -e .
 sheetplotter
 ```
 
-### Windows (PowerShell)
+### Windows
 
-**Option A — Launcher script (recommended)**
+**Option A — Standalone `.exe` (No Python required)**
+
+Download `SheetPlotter.exe` from the [latest GitHub Release](https://github.com/f0rlinux-git/SheetPlotter/releases/latest) and double-click it. It starts a local server on `http://127.0.0.1:8501` and opens your browser automatically.
+
+To rebuild `SheetPlotter.exe` locally into `SheetPlotter Windows Exe/`:
 
 ```powershell
-git clone https://github.com/f0rlinux/SheetPlotter.git
+.\.venv\Scripts\pip.exe install pyinstaller
+.\.venv\Scripts\python.exe "SheetPlotter Windows Exe\build_exe.py"
+```
+
+**Option B — Launcher script (PowerShell)**
+
+```powershell
+git clone https://github.com/f0rlinux-git/SheetPlotter.git
 cd SheetPlotter
 .\scripts\run.ps1
 ```
 
-**Option B — Editable install and CLI**
-
-```powershell
-python -m venv .venv
+**Option C — Editable install and CLI**
 .\.venv\Scripts\Activate.ps1
 pip install -e .
 sheetplotter
@@ -130,9 +148,16 @@ SheetPlotter/
 │   ├── i18n.py             # English and Turkish translations
 │   ├── loader.py           # CSV/Excel ingestion and hyperlink extraction
 │   └── plotter.py          # Plotly figures and Matplotlib PNG fallback
+├── docs/
+│   └── screenshots/        # UI screenshots
 ├── scripts/
 │   ├── run.ps1             # Windows PowerShell launcher
 │   └── run.sh              # Linux / macOS launcher
+├── SheetPlotter Windows Exe/
+│   ├── build_exe.py        # PyInstaller standalone .exe builder
+│   ├── launcher.py         # Frozen Streamlit launcher
+│   ├── README.md           # Standalone .exe guide
+│   └── SheetPlotter.spec   # PyInstaller spec file
 ├── tests/                  # Pytest suite and fixtures
 ├── app.py                  # 4-tab Streamlit application
 ├── LICENSE                 # MIT License
@@ -152,4 +177,4 @@ SheetPlotter/
 
 ## License
 
-MIT License — Copyright (c) 2026 [f0rlinux](LICENSE).
+MIT License — Copyright (c) 2026 [f0rlinux-git](LICENSE).

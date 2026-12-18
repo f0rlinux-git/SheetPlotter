@@ -33,6 +33,16 @@ Elime geçen tabloların çoğu temiz veritabanı çıktıları olmuyor. Genelde
   - Matplotlib ile birlikte gelen `DejaVuSans` TrueType yazı tiplerini kaydeder; böylece Türkçe karakterler (`ğ`, `ş`, `ı`, `İ`, `ö`, `ü`, `ç`), `€` ve `R²` simgeleri Linux, macOS ve Windows üzerinde sorunsuz basılır.
   - Kaleido kuruluysa statik grafik üretimi için onu kullanır, yoksa otomatik olarak saf Python Matplotlib motoruna geçer; tarayıcı/Chrome bağımlılığı gerektirmez.
 
+## Ekran Görüntüleri
+
+| Genel Bakış (İngilizce) | Veri Temizleme & Denetim Kaydı (Türkçe) |
+|---|---|
+| ![Genel Bakış](docs/screenshots/overview-en.png) | ![Temizleme](docs/screenshots/clean-tr.png) |
+
+| Grafik Stüdyosu (Türkçe) |
+|---|
+| ![Grafikler](docs/screenshots/charts-tr.png) |
+
 ## Kurulum ve Çalıştırma
 
 Python 3.10 veya üzeri gerekir.
@@ -42,7 +52,7 @@ Python 3.10 veya üzeri gerekir.
 **Seçenek A — Başlatıcı betik (önerilen)**
 
 ```bash
-git clone https://github.com/f0rlinux/SheetPlotter.git
+git clone https://github.com/f0rlinux-git/SheetPlotter.git
 cd SheetPlotter
 chmod +x scripts/run.sh
 ./scripts/run.sh
@@ -64,7 +74,7 @@ sheetplotter
 **Seçenek A — Başlatıcı betik (önerilen)**
 
 ```bash
-git clone https://github.com/f0rlinux/SheetPlotter.git
+git clone https://github.com/f0rlinux-git/SheetPlotter.git
 cd SheetPlotter
 chmod +x scripts/run.sh
 ./scripts/run.sh
@@ -79,20 +89,28 @@ pip install -e .
 sheetplotter
 ```
 
-### Windows (PowerShell)
+### Windows
 
-**Seçenek A — Başlatıcı betik (önerilen)**
+**Seçenek A — Tek Dosya `.exe` (Python gerekmez)**
+
+[Son GitHub Sürümü](https://github.com/f0rlinux-git/SheetPlotter/releases/latest) sayfasından `SheetPlotter.exe` dosyasını indirip çift tıklamanız yeterlidir. Yerelde `http://127.0.0.1:8501` adresinde sunucuyu başlatır ve tarayıcınızı otomatik açar.
+
+`SheetPlotter.exe` dosyasını yerelde `SheetPlotter Windows Exe/` klasörüne yeniden derlemek için:
 
 ```powershell
-git clone https://github.com/f0rlinux/SheetPlotter.git
+.\.venv\Scripts\pip.exe install pyinstaller
+.\.venv\Scripts\python.exe "SheetPlotter Windows Exe\build_exe.py"
+```
+
+**Seçenek B — Başlatıcı betik (PowerShell)**
+
+```powershell
+git clone https://github.com/f0rlinux-git/SheetPlotter.git
 cd SheetPlotter
 .\scripts\run.ps1
 ```
 
-**Seçenek B — Düzenlenebilir kurulum ve CLI**
-
-```powershell
-python -m venv .venv
+**Seçenek C — Düzenlenebilir kurulum ve CLI**
 .\.venv\Scripts\Activate.ps1
 pip install -e .
 sheetplotter
@@ -130,9 +148,16 @@ SheetPlotter/
 │   ├── i18n.py             # İngilizce ve Türkçe çeviri sözlükleri
 │   ├── loader.py           # CSV/Excel okuma ve köprü etiketi ayıklama
 │   └── plotter.py          # Plotly grafikleri ve Matplotlib PNG yedeği
+├── docs/
+│   └── screenshots/        # Arayüz ekran görüntüleri
 ├── scripts/
 │   ├── run.ps1             # Windows PowerShell başlatıcısı
 │   └── run.sh              # Linux / macOS başlatıcısı
+├── SheetPlotter Windows Exe/
+│   ├── build_exe.py        # PyInstaller tek dosya .exe derleyicisi
+│   ├── launcher.py         # Paketlenmiş Streamlit başlatıcısı
+│   ├── README.md           # Tek dosya .exe kullanım kılavuzu
+│   └── SheetPlotter.spec   # PyInstaller spec dosyası
 ├── tests/                  # Pytest test paketi ve örnek dosyalar
 ├── app.py                  # 4 sekmeli Streamlit uygulaması
 ├── LICENSE                 # MIT Lisansı
@@ -152,4 +177,4 @@ SheetPlotter/
 
 ## Lisans
 
-MIT Lisansı — Telif Hakkı (c) 2026 [f0rlinux](LICENSE).
+MIT Lisansı — Telif Hakkı (c) 2026 [f0rlinux-git](LICENSE).
