@@ -99,6 +99,18 @@ jobs:
             "LICENSE" `
             -DestinationPath $zipPath
 
+      - name: Generate SHA256 checksums
+        run: |
+          $tag = "${{ steps.meta.outputs.tag }}"
+          $exe = "SheetPlotter Windows Exe\SheetPlotter.exe"
+          $zip = "SheetPlotter-Windows-$tag.zip"
+          $exeHash = (Get-FileHash -Path $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $zipHash = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          @(
+            "$exeHash  SheetPlotter.exe"
+            "$zipHash  $zip"
+          ) | Set-Content -Path "SHA256SUMS.txt" -Encoding UTF8
+
       - name: Write release notes
         run: |
           $tag = "${{ steps.meta.outputs.tag }}"
@@ -108,10 +120,34 @@ jobs:
             "### English"
             "- **``SheetPlotter.exe``**: Standalone single-file Windows executable (no Python installation required). Double-click to launch locally at ``http://127.0.0.1:8501``."
             "- **``SheetPlotter-Windows-$tag.zip``**: Packaged archive containing ``SheetPlotter.exe``, ``README.md``, and ``LICENSE``."
+            "- **``SHA256SUMS.txt``**: SHA-256 checksums for verifying release binaries."
+            ""
+            "#### What's New"
+            "- **Custom Logo & Windows Icon:** Added SheetPlotter logo (``logo.svg``, ``logo.png``, ``logo.ico``) for ``SheetPlotter.exe``, browser favicon, and sidebar."
+            "- **Eye-Comfort Dark Mode:** Added Light / Dark appearance switcher in the sidebar with dark-themed controls, tables, and synced ``Modern Dark`` charts."
+            "- **CMD Attribution & ANSI Fix:** Added ``f0rlinux-git`` and GitHub links to the startup banner plus Windows VT100 console support."
+            "- **Minimal Toolbar & Author Link:** Removed untranslated top-right ``Deploy`` / developer menu, added localized ``Clear Cache``, and added a clickable ``f0rlinux-git`` GitHub footer."
+            "- **SmartScreen Docs & Checksums:** Added EN/TR Windows Defender reassurance notes and automated ``SHA256SUMS.txt`` verification."
+            ""
+            "> [!NOTE]"
+            "> **Windows Defender / SmartScreen Warning (Not a Virus)**"
+            "> ``SheetPlotter.exe`` is 100% open-source and NOT a virus. PyInstaller single-file executables without a paid EV Code Signing Certificate trigger Windows SmartScreen warnings. Click **More info** -> **Run anyway**, or verify integrity with ``Get-FileHash SheetPlotter.exe -Algorithm SHA256`` against ``SHA256SUMS.txt``."
             ""
             "### Türkçe"
             "- **``SheetPlotter.exe``**: Python kurulumu gerektirmeyen tek dosyalık Windows uygulaması. Çift tıklayarak ``http://127.0.0.1:8501`` adresinde yerel olarak başlatabilirsiniz."
             "- **``SheetPlotter-Windows-$tag.zip``**: ``SheetPlotter.exe``, ``README.md`` ve ``LICENSE`` dosyalarını içeren sıkıştırılmış paket."
+            "- **``SHA256SUMS.txt``**: Sürüm dosyalarını doğrulamak için SHA-256 özet değerleri."
+            ""
+            "#### Güncellemeler"
+            "- **Özel Logo ve Windows İkonu:** ``SheetPlotter.exe``, tarayıcı ikonu ve kenar çubuğu için SheetPlotter logosu (``logo.svg``, ``logo.png``, ``logo.ico``) eklendi."
+            "- **Göz Yormayan Koyu Mod:** Kenar çubuğuna Açık / Koyu görünüm seçicisi, koyu tema uyumlu tablolar/bileşenler ve ``Modern Koyu`` grafik eşleştirmesi eklendi."
+            "- **CMD Başlangıç Ekranı ve ANSI Düzeltmesi:** Açılış ekranına ``f0rlinux-git`` ve GitHub bağlantıları ile Windows VT100 ANSI desteği eklendi."
+            "- **Sade Araç Çubuğu ve Geliştirici Linki:** Sağ üstteki İngilizce ``Deploy`` / geliştirici menüsü gizlendi; ``Önbelleği Temizle`` butonu ve tıklanabilir ``f0rlinux-git`` GitHub bağlantısı eklendi."
+            "- **SmartScreen Rehberi ve Özet Doğrulama:** TR/EN Windows Defender açıklamaları ve otomatik ``SHA256SUMS.txt`` doğrulaması eklendi."
+            ""
+            "> [!NOTE]"
+            "> **Windows Defender / SmartScreen Uyarısı (Virüs Değildir)**"
+            "> ``SheetPlotter.exe`` tamamen açık kaynaklıdır ve virüs değildir. Ücretli EV Kod İmzalama Sertifikası olmayan PyInstaller tek dosya paketleri Windows SmartScreen uyarısı tetikleyebilir. **Ek bilgi** -> **Yine de çalıştır** adımlarını izleyin veya ``Get-FileHash SheetPlotter.exe -Algorithm SHA256`` komutuyla ``SHA256SUMS.txt`` dosyasını doğrulayın."
           ) | Set-Content -Path "release_notes.md" -Encoding UTF8
 
       - name: Publish GitHub Release
@@ -121,10 +157,11 @@ jobs:
           $tag = "${{ steps.meta.outputs.tag }}"
           $exe = "SheetPlotter Windows Exe\SheetPlotter.exe"
           $zip = "SheetPlotter-Windows-$tag.zip"
+          $sums = "SHA256SUMS.txt"
           gh release view "$tag" 2>$null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload "$tag" "$exe" "$zip" --clobber
+            gh release upload "$tag" "$exe" "$zip" "$sums" --clobber
             gh release edit "$tag" --title "SheetPlotter $tag — Windows Standalone" --notes-file release_notes.md
           } else {
-            gh release create "$tag" "$exe" "$zip" --title "SheetPlotter $tag — Windows Standalone" --notes-file release_notes.md
+            gh release create "$tag" "$exe" "$zip" "$sums" --title "SheetPlotter $tag — Windows Standalone" --notes-file release_notes.md
           }

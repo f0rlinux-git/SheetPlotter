@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 EXE_DIR = Path(__file__).resolve().parent
 LAUNCHER_PATH = EXE_DIR / "launcher.py"
+ICON_PATH = ROOT_DIR / "assets" / "logo.ico"
 WORK_DIR = ROOT_DIR / "build" / "pyinstaller"
 
 METADATA_CANDIDATES = (
@@ -108,6 +109,9 @@ def main() -> int:
 
     for mod in EXCLUDE_MODULES:
         cmd.extend(["--exclude-module", mod])
+
+    if ICON_PATH.is_file():
+        cmd.extend(["--icon", str(ICON_PATH)])
 
     cmd.append(str(LAUNCHER_PATH))
 

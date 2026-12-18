@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import html
 import uuid
 from pathlib import Path
@@ -37,7 +38,10 @@ from core.plotter import (
 )
 
 MAX_REPORT_CHARTS = 5
-_FONT_CSS_PATH = Path(__file__).resolve().parent / "assets" / "fonts" / "figtree.css"
+_ASSETS_DIR = Path(__file__).resolve().parent / "assets"
+_FONT_CSS_PATH = _ASSETS_DIR / "fonts" / "figtree.css"
+_LOGO_PNG_PATH = _ASSETS_DIR / "logo.png"
+_LOGO_SVG_PATH = _ASSETS_DIR / "logo.svg"
 
 _DEMO_I18N_PREFIX: dict[str, str] = {
     "Structural Sensor Logs": "demo.structural",
@@ -53,46 +57,175 @@ def _load_font_css() -> str:
         return ""
 
 
+def _load_logo_data_uri() -> str:
+    """Return a base64 data URI for assets/logo.png or assets/logo.svg, or empty string."""
+    for path, mime in ((_LOGO_PNG_PATH, "image/png"), (_LOGO_SVG_PATH, "image/svg+xml")):
+        try:
+            if path.is_file():
+                encoded = base64.b64encode(path.read_bytes()).decode("ascii")
+                return f"data:{mime};base64,{encoded}"
+        except OSError:
+            continue
+    return ""
+
+
 st.set_page_config(
     page_title="SheetPlotter — Technical Data Studio",
+    page_icon=str(_LOGO_PNG_PATH) if _LOGO_PNG_PATH.is_file() else None,
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
 
-def _inject_styles() -> None:
-    """Inject Figtree font and calm paper/ink workspace styling."""
+def _inject_styles(ui_theme: str = "light") -> None:
+    """Inject Figtree font and eye-comfort Light / Dark workspace styling."""
     font_css = _load_font_css()
+    is_dark = ui_theme == "dark"
+    if is_dark:
+        tokens = """
+            --sp-paper: #12151C;
+            --sp-surface: #1A1F2B;
+            --sp-muted-surface: #161A24;
+            --sp-hover-surface: #222938;
+            --sp-border: #2A3142;
+            --sp-border-strong: #3D4861;
+            --sp-ink: #E6E9F0;
+            --sp-slate: #9AA4B8;
+            --sp-cobalt: #6EA0F5;
+            --sp-btn-primary: #2F5AA8;
+            --sp-btn-primary-hover: #3B6BC4;
+            --sp-btn-primary-ink: #F8FAFC;
+            --sp-code-bg: #202736;
+            --sp-code-ink: #C9D7F8;
+            color-scheme: dark;
+        """
+        gdg_tokens = """
+            --gdg-bg-cell: #1A1F2B;
+            --gdg-bg-cell-medium: #161A24;
+            --gdg-bg-header: #161A24;
+            --gdg-bg-header-has-focus: #222938;
+            --gdg-bg-header-hovered: #222938;
+            --gdg-bg-bubble: #222938;
+            --gdg-bg-bubble-selected: #2F5AA8;
+            --gdg-bg-search-result: #222938;
+            --gdg-text-dark: #E6E9F0;
+            --gdg-text-medium: #9AA4B8;
+            --gdg-text-light: #9AA4B8;
+            --gdg-text-header: #E6E9F0;
+            --gdg-text-bubble: #E6E9F0;
+            --gdg-border-color: #2A3142;
+            --gdg-horizontal-border-color: #2A3142;
+            --gdg-accent-color: #6EA0F5;
+            --gdg-accent-light: rgba(110, 160, 245, 0.14);
+        """
+    else:
+        tokens = """
+            --sp-paper: #FAFAF9;
+            --sp-surface: #FFFFFF;
+            --sp-muted-surface: #F3F4F6;
+            --sp-hover-surface: #EBEEF2;
+            --sp-border: #E4E4E7;
+            --sp-border-strong: #D4D4D8;
+            --sp-ink: #18191C;
+            --sp-slate: #52525B;
+            --sp-cobalt: #14264A;
+            --sp-btn-primary: #14264A;
+            --sp-btn-primary-hover: #0F1D3A;
+            --sp-btn-primary-ink: #FFFFFF;
+            --sp-code-bg: #EEF2F6;
+            --sp-code-ink: #14264A;
+            color-scheme: light;
+        """
+        gdg_tokens = """
+            --gdg-bg-cell: #FFFFFF;
+            --gdg-bg-cell-medium: #F3F4F6;
+            --gdg-bg-header: #F3F4F6;
+            --gdg-bg-header-has-focus: #EBEEF2;
+            --gdg-bg-header-hovered: #EBEEF2;
+            --gdg-bg-bubble: #F3F4F6;
+            --gdg-bg-bubble-selected: #14264A;
+            --gdg-bg-search-result: #EEF2F6;
+            --gdg-text-dark: #18191C;
+            --gdg-text-medium: #52525B;
+            --gdg-text-light: #52525B;
+            --gdg-text-header: #18191C;
+            --gdg-text-bubble: #18191C;
+            --gdg-border-color: #E4E4E7;
+            --gdg-horizontal-border-color: #E4E4E7;
+            --gdg-accent-color: #14264A;
+            --gdg-accent-light: rgba(20, 38, 74, 0.08);
+        """
+
+    dataframe_dark_css = (
+        """
+        .stApp [data-testid="stDataFrame"] canvas {
+            filter: invert(0.90) hue-rotate(180deg);
+        }
+        """
+        if is_dark
+        else ""
+    )
+
     st.markdown(
         f"""
         <style>
         {font_css}
         :root {{
-            --sp-paper: #FAFAF9;
-            --sp-surface: #FFFFFF;
-            --sp-muted-surface: #F3F4F6;
-            --sp-border: #E4E4E7;
-            --sp-ink: #18191C;
-            --sp-slate: #52525B;
-            --sp-cobalt: #14264A;
+            {tokens}
+            --background-color: var(--sp-paper);
+            --secondary-background-color: var(--sp-muted-surface);
+            --text-color: var(--sp-ink);
+            --primary-color: var(--sp-cobalt);
         }}
         html, body, [class*="css"], .stApp {{
             font-family: "Figtree", system-ui, -apple-system, sans-serif;
             color: var(--sp-ink);
         }}
-        .stApp {{
+        .stApp,
+        [data-testid="stAppViewContainer"] {{
             background-color: var(--sp-paper);
+            color: var(--sp-ink);
+        }}
+        header[data-testid="stHeader"] {{
+            background-color: var(--sp-paper);
+            border-bottom: 1px solid var(--sp-border);
+        }}
+        [data-testid="stDeployButton"],
+        .stAppDeployButton,
+        #MainMenu,
+        [data-testid="stMainMenu"],
+        footer {{
+            display: none !important;
+        }}
+        [data-testid="stSidebarCollapseButton"],
+        [data-testid="collapsedControl"],
+        [data-testid="stExpandSidebarButton"] {{
+            color: var(--sp-ink);
         }}
         section[data-testid="stSidebar"] {{
             background-color: var(--sp-muted-surface);
             border-right: 1px solid var(--sp-border);
+            color: var(--sp-ink);
             font-weight: 480;
             letter-spacing: normal;
+        }}
+        section[data-testid="stSidebar"] * {{
+            color: var(--sp-ink);
+        }}
+        section[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+        section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] * {{
+            color: var(--sp-slate);
         }}
         .block-container {{
             padding-top: 3.5rem;
             padding-bottom: 2.5rem;
             max-width: 1360px;
+        }}
+        h1, h2, h3, h4, p, label, .stMarkdown, [data-testid="stCaptionContainer"] {{
+            color: var(--sp-ink);
+        }}
+        [data-testid="stCaptionContainer"] {{
+            color: var(--sp-slate);
         }}
         .ts-title {{
             font-family: "Figtree", system-ui, sans-serif;
@@ -102,12 +235,25 @@ def _inject_styles() -> None:
             margin: 0;
             line-height: 1.22;
         }}
+        .sp-brand-row {{
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            margin: 0.2rem 0 0.25rem 0;
+        }}
+        .sp-brand-logo {{
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            flex-shrink: 0;
+            object-fit: contain;
+        }}
         .sp-brand {{
             font-size: 1.4rem;
             font-weight: 560;
             letter-spacing: normal;
             color: var(--sp-ink);
-            margin-bottom: 0.2rem;
+            margin: 0;
         }}
         .sp-tagline {{
             font-size: 0.875rem;
@@ -137,7 +283,7 @@ def _inject_styles() -> None:
         }}
         .sp-status-line.is-raw {{
             color: var(--sp-slate);
-            border-left-color: var(--sp-border);
+            border-left-color: var(--sp-border-strong);
         }}
         .sp-meta-strip {{
             background-color: var(--sp-surface);
@@ -160,6 +306,7 @@ def _inject_styles() -> None:
         }}
         .sp-swatch-row {{
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: 0.45rem;
             padding: 0.45rem 0.65rem;
@@ -177,9 +324,125 @@ def _inject_styles() -> None:
             width: 14px;
             height: 14px;
             border-radius: 3px;
-            border: 1px solid var(--sp-border);
+            border: 1px solid var(--sp-border-strong);
             display: inline-block;
             flex-shrink: 0;
+        }}
+        .sp-author-footer {{
+            margin-top: 0.85rem;
+            padding-top: 0.65rem;
+            border-top: 1px solid var(--sp-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.4rem;
+            font-size: 0.78rem;
+            color: var(--sp-slate);
+        }}
+        .sp-author-footer a {{
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            color: var(--sp-ink);
+            text-decoration: none;
+            font-weight: 560;
+        }}
+        .sp-author-footer a:hover {{
+            color: var(--sp-cobalt);
+            text-decoration: underline;
+        }}
+        .stApp [data-testid="stFileUploaderDropzone"] {{
+            background-color: var(--sp-surface) !important;
+            border: 1px dashed var(--sp-border-strong) !important;
+            color: var(--sp-ink) !important;
+        }}
+        .stApp [data-testid="stFileUploaderDropzone"]:hover {{
+            border-color: var(--sp-cobalt) !important;
+            background-color: var(--sp-hover-surface) !important;
+        }}
+        .stApp [data-testid="stFileUploaderDropzone"] small,
+        .stApp [data-testid="stFileUploaderDropzone"] span,
+        .stApp [data-testid="stFileUploaderDropzoneInstructions"] * {{
+            color: var(--sp-slate) !important;
+        }}
+        .stApp [data-testid="stFileUploaderDropzone"] button {{
+            background-color: var(--sp-surface) !important;
+            border: 1.5px solid var(--sp-border-strong) !important;
+            color: var(--sp-ink) !important;
+        }}
+        .stApp [data-testid="stFileUploaderDropzone"] button:hover {{
+            background-color: var(--sp-hover-surface) !important;
+            border-color: var(--sp-cobalt) !important;
+            color: var(--sp-cobalt) !important;
+        }}
+        .stApp [data-baseweb="select"] > div,
+        .stApp [data-baseweb="base-input"],
+        .stApp [data-baseweb="input"],
+        .stApp [data-baseweb="input"] > div,
+        .stApp [data-testid="stSelectbox"] > div > div,
+        .stApp [data-testid="stTextInput"] > div > div,
+        section[data-testid="stSidebar"] [data-baseweb="select"] > div,
+        section[data-testid="stSidebar"] [data-baseweb="base-input"],
+        section[data-testid="stSidebar"] [data-baseweb="input"],
+        section[data-testid="stSidebar"] [data-baseweb="input"] > div {{
+            background-color: var(--sp-surface) !important;
+            border-color: var(--sp-border-strong) !important;
+            color: var(--sp-ink) !important;
+        }}
+        .stApp [data-baseweb="select"] > div > div,
+        .stApp [data-baseweb="select"] span,
+        .stApp [data-baseweb="select"] div[value],
+        .stApp [data-baseweb="base-input"] > div,
+        .stApp [data-baseweb="select"] input,
+        .stApp [data-baseweb="input"] input,
+        .stApp [data-baseweb="base-input"] input,
+        .stApp [data-testid="stTextInput"] input,
+        .stApp textarea,
+        section[data-testid="stSidebar"] [data-baseweb="select"] > div > div,
+        section[data-testid="stSidebar"] [data-baseweb="select"] span,
+        section[data-testid="stSidebar"] [data-baseweb="select"] div[value],
+        section[data-testid="stSidebar"] [data-baseweb="base-input"] > div,
+        section[data-testid="stSidebar"] [data-baseweb="select"] input,
+        section[data-testid="stSidebar"] [data-baseweb="input"] input,
+        section[data-testid="stSidebar"] [data-baseweb="base-input"] input {{
+            background-color: transparent !important;
+        }}
+        .stApp [data-baseweb="select"] div,
+        .stApp [data-baseweb="select"] span,
+        .stApp [data-baseweb="select"] input,
+        .stApp [data-baseweb="input"] input,
+        .stApp [data-baseweb="base-input"] input,
+        .stApp [data-testid="stSelectbox"] div,
+        .stApp [data-testid="stTextInput"] input,
+        .stApp textarea,
+        section[data-testid="stSidebar"] [data-baseweb="select"] div,
+        section[data-testid="stSidebar"] [data-baseweb="select"] span,
+        section[data-testid="stSidebar"] [data-baseweb="select"] input,
+        section[data-testid="stSidebar"] [data-baseweb="input"] input,
+        section[data-testid="stSidebar"] [data-baseweb="base-input"] input {{
+            color: var(--sp-ink) !important;
+            -webkit-text-fill-color: var(--sp-ink) !important;
+        }}
+        .stApp [data-baseweb="select"] svg,
+        section[data-testid="stSidebar"] [data-baseweb="select"] svg {{
+            fill: var(--sp-slate) !important;
+            color: var(--sp-slate) !important;
+        }}
+        div[data-baseweb="popover"],
+        div[data-baseweb="popover"] > div,
+        ul[role="listbox"] {{
+            background-color: var(--sp-surface) !important;
+            border: 1px solid var(--sp-border) !important;
+            color: var(--sp-ink) !important;
+        }}
+        li[role="option"] {{
+            background-color: var(--sp-surface) !important;
+            color: var(--sp-ink) !important;
+        }}
+        li[role="option"]:hover,
+        li[role="option"][aria-selected="true"] {{
+            background-color: var(--sp-hover-surface) !important;
+            color: var(--sp-ink) !important;
         }}
         div[data-testid="stMetric"] {{
             background-color: var(--sp-surface);
@@ -187,51 +450,151 @@ def _inject_styles() -> None:
             border-radius: 6px;
             padding: 0.7rem 0.9rem;
         }}
+        div[data-testid="stMetric"] [data-testid="stMetricLabel"] {{
+            color: var(--sp-slate) !important;
+        }}
+        .stApp [data-testid="stMetricDelta"],
+        .stApp [data-testid="stMetricDelta"] > div {{
+            background-color: var(--sp-hover-surface) !important;
+            color: var(--sp-slate) !important;
+            border-radius: 4px;
+        }}
+        .stApp [data-testid="stMetricDelta"] svg {{
+            fill: currentColor !important;
+        }}
+        div[data-testid="stMetric"] [data-testid="stMetricValue"] {{
+            color: var(--sp-ink) !important;
+        }}
         div[data-testid="stTabs"] button[role="tab"] {{
             font-family: "Figtree", system-ui, sans-serif;
             font-weight: 480;
             letter-spacing: normal;
             color: var(--sp-slate);
         }}
+        div[data-testid="stTabs"] button[role="tab"]:hover {{
+            color: var(--sp-ink);
+        }}
         div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {{
             color: var(--sp-cobalt);
             font-weight: 560;
         }}
-        .stButton > button,
-        .stDownloadButton > button {{
+        div[data-testid="stDataFrame"] {{
+            {gdg_tokens}
+            background-color: var(--sp-surface);
+            border: 1px solid var(--sp-border);
+            border-radius: 6px;
+        }}
+        {dataframe_dark_css}
+        [data-testid="stExpander"] {{
+            background-color: var(--sp-surface);
+            border: 1px solid var(--sp-border);
+            border-radius: 6px;
+        }}
+        [data-testid="stExpander"] summary,
+        [data-testid="stExpander"] summary * {{
+            color: var(--sp-ink);
+        }}
+        [data-testid="stAlert"] {{
+            background-color: var(--sp-surface);
+            border: 1px solid var(--sp-border);
+            color: var(--sp-ink);
+        }}
+        .stApp code,
+        .stApp pre,
+        section[data-testid="stSidebar"] code,
+        section[data-testid="stSidebar"] pre {{
+            background-color: var(--sp-code-bg) !important;
+            color: var(--sp-code-ink) !important;
+            border-radius: 4px;
+        }}
+        [data-testid="stToast"] {{
+            background-color: var(--sp-surface);
+            border: 1px solid var(--sp-border-strong);
+            color: var(--sp-ink);
+        }}
+        [data-testid="stTooltipHoverTarget"],
+        div[data-baseweb="tooltip"] {{
+            color: var(--sp-slate);
+        }}
+        div[data-baseweb="tooltip"] > div {{
+            background-color: var(--sp-surface);
+            color: var(--sp-ink);
+            border: 1px solid var(--sp-border-strong);
+        }}
+        .stApp .stButton > button,
+        .stApp .stDownloadButton > button,
+        .stApp [data-testid="stBaseButton-secondary"],
+        section[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"] {{
             font-family: "Figtree", system-ui, sans-serif;
             font-weight: 560;
             letter-spacing: normal;
             border-radius: 6px;
-            border: 1.5px solid var(--sp-border);
-            background-color: var(--sp-surface);
-            color: var(--sp-ink);
+            border: 1.5px solid var(--sp-border-strong) !important;
+            background-color: var(--sp-surface) !important;
+            color: var(--sp-ink) !important;
             transition: border-color 160ms ease-out, background-color 160ms ease-out, transform 90ms ease-out;
         }}
-        .stButton > button:hover:not(:disabled),
-        .stDownloadButton > button:hover:not(:disabled) {{
-            border-color: var(--sp-cobalt);
-            color: var(--sp-cobalt);
-            background-color: var(--sp-surface);
+        .stApp .stButton > button:hover:not(:disabled),
+        .stApp .stDownloadButton > button:hover:not(:disabled),
+        .stApp [data-testid="stBaseButton-secondary"]:hover:not(:disabled),
+        section[data-testid="stSidebar"] [data-testid="stBaseButton-secondary"]:hover:not(:disabled) {{
+            border-color: var(--sp-cobalt) !important;
+            color: var(--sp-cobalt) !important;
+            background-color: var(--sp-hover-surface) !important;
         }}
-        .stButton > button:focus-visible,
-        .stDownloadButton > button:focus-visible {{
-            outline: 2px solid var(--sp-ink);
+        .stApp .stButton > button:focus-visible,
+        .stApp .stDownloadButton > button:focus-visible {{
+            outline: 2px solid var(--sp-cobalt);
             outline-offset: 2px;
         }}
-        .stButton > button:active:not(:disabled),
-        .stDownloadButton > button:active:not(:disabled) {{
+        .stApp .stButton > button:active:not(:disabled),
+        .stApp .stDownloadButton > button:active:not(:disabled) {{
             transform: scale(0.986);
         }}
-        .stButton > button[kind="primary"] {{
-            background-color: var(--sp-cobalt);
-            border-color: var(--sp-cobalt);
-            color: #FFFFFF;
+        .stApp .stButton > button[kind="primary"],
+        .stApp [data-testid="stBaseButton-primary"],
+        section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] {{
+            background-color: var(--sp-btn-primary) !important;
+            border-color: var(--sp-btn-primary) !important;
+            color: var(--sp-btn-primary-ink) !important;
         }}
-        .stButton > button[kind="primary"]:hover:not(:disabled) {{
-            background-color: #0F1D3A;
-            border-color: #0F1D3A;
-            color: #FFFFFF;
+        .stApp .stButton > button[kind="primary"] *,
+        .stApp [data-testid="stBaseButton-primary"] *,
+        section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"] * {{
+            color: var(--sp-btn-primary-ink) !important;
+            background-color: transparent !important;
+        }}
+        .stApp .stButton > button[kind="primary"]:hover:not(:disabled),
+        .stApp [data-testid="stBaseButton-primary"]:hover:not(:disabled),
+        section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"]:hover:not(:disabled) {{
+            background-color: var(--sp-btn-primary-hover) !important;
+            border-color: var(--sp-btn-primary-hover) !important;
+            color: var(--sp-btn-primary-ink) !important;
+        }}
+        .stApp .stButton > button[kind="primary"]:hover:not(:disabled) *,
+        .stApp [data-testid="stBaseButton-primary"]:hover:not(:disabled) *,
+        section[data-testid="stSidebar"] [data-testid="stBaseButton-primary"]:hover:not(:disabled) * {{
+            color: var(--sp-btn-primary-ink) !important;
+            background-color: transparent !important;
+        }}
+        ::-webkit-scrollbar {{
+            width: 8px;
+            height: 8px;
+        }}
+        ::-webkit-scrollbar-track {{
+            background: var(--sp-paper);
+        }}
+        ::-webkit-scrollbar-thumb {{
+            background: var(--sp-border-strong);
+            border-radius: 4px;
+        }}
+        @media (prefers-reduced-motion: reduce) {{
+            *, *::before, *::after {{
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+                scroll-behavior: auto !important;
+            }}
         }}
         </style>
         """,
@@ -243,6 +606,7 @@ def init_session_state() -> None:
     """Initialize all persistent session state keys."""
     defaults: dict[str, object] = {
         "lang": "en",
+        "ui_theme": "light",
         "raw_df": None,
         "cleaned_df": None,
         "dataset_meta": None,
@@ -360,7 +724,33 @@ def render_sidebar() -> str:
 
         lang = normalize_lang(st.session_state["lang"])
 
-        st.markdown(f"<div class='sp-brand ts-title'>{html.escape(t('app.brand', lang))}</div>", unsafe_allow_html=True)
+        current_theme = "dark" if st.session_state.get("ui_theme") == "dark" else "light"
+        theme_options = ("light", "dark")
+        selected_theme = st.radio(
+            t("theme.label", lang),
+            options=list(theme_options),
+            index=theme_options.index(current_theme),
+            format_func=lambda mode: t(f"theme.{mode}", lang),
+            horizontal=True,
+            key="theme_selector",
+        )
+        if selected_theme != current_theme:
+            st.session_state["ui_theme"] = selected_theme
+            st.session_state["chart_theme_selector"] = (
+                "Modern Dark" if selected_theme == "dark" else "Publication Light"
+            )
+            st.rerun()
+
+        logo_uri = _load_logo_data_uri()
+        logo_img = (
+            f"<img src='{logo_uri}' alt='{html.escape(t('app.brand', lang))}' width='28' height='28' class='sp-brand-logo' />"
+            if logo_uri
+            else ""
+        )
+        st.markdown(
+            f"<div class='sp-brand-row'>{logo_img}<div class='sp-brand ts-title'>{html.escape(t('app.brand', lang))}</div></div>",
+            unsafe_allow_html=True,
+        )
         st.markdown(f"<div class='sp-tagline'>{html.escape(t('app.tagline', lang))}</div>", unsafe_allow_html=True)
 
         st.subheader(t("sidebar.upload_heading", lang))
@@ -449,6 +839,31 @@ def render_sidebar() -> str:
             if st.button(t("sidebar.reset_btn", lang), use_container_width=True):
                 reset_workspace(lang)
                 st.rerun()
+
+        if st.button(t("sidebar.clear_cache_btn", lang), key="clear_cache_btn", use_container_width=True):
+            st.cache_data.clear()
+            st.cache_resource.clear()
+            st.toast(t("sidebar.cache_cleared_toast", lang))
+
+        github_svg = (
+            "<svg width='14' height='14' viewBox='0 0 16 16' fill='currentColor' aria-hidden='true'>"
+            "<path d='M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 "
+            "0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53."
+            "63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 "
+            "0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 "
+            "1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 "
+            "3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z'/>"
+            "</svg>"
+        )
+        created_by = html.escape(t("footer.created_by", lang))
+        footer_html = (
+            f"<div class='sp-author-footer'>"
+            f"<span>{created_by}</span> "
+            f"<a href='https://github.com/f0rlinux-git' target='_blank' rel='noopener noreferrer'>"
+            f"{github_svg}<span>f0rlinux-git</span>"
+            f"</a></div>"
+        )
+        st.markdown(footer_html, unsafe_allow_html=True)
 
         return lang
 
@@ -672,10 +1087,15 @@ def render_chart_studio_tab(active_df: pd.DataFrame, lang: str) -> None:
             options=list(CHART_TYPES),
             format_func=lambda c: translate_chart_type(c, lang),
         )
+        st.session_state.setdefault(
+            "chart_theme_selector",
+            "Modern Dark" if st.session_state.get("ui_theme") == "dark" else "Publication Light",
+        )
         theme_name = st.selectbox(
             t("charts.visual_theme", lang),
             options=list(THEME_NAMES),
             format_func=lambda th: translate_theme_name(th, lang),
+            key="chart_theme_selector",
         )
         _render_theme_swatches(theme_name, lang)
 
@@ -795,7 +1215,7 @@ def render_chart_studio_tab(active_df: pd.DataFrame, lang: str) -> None:
     with preview_col:
         try:
             fig = build_plotly_figure(active_df, chart_cfg, lang=lang)
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, use_container_width=True, theme=None)
 
             act1, act2 = st.columns(2)
             queue: list[ChartConfig] = st.session_state["report_queue"]
@@ -953,7 +1373,7 @@ def render_export_tab(active_df: pd.DataFrame, lang: str) -> None:
 def main() -> None:
     """Main Streamlit entry point."""
     init_session_state()
-    _inject_styles()
+    _inject_styles(st.session_state.get("ui_theme", "light"))
     lang = render_sidebar()
 
     raw_df: pd.DataFrame | None = st.session_state["raw_df"]

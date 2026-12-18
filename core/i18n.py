@@ -83,6 +83,9 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "lang.label": "Language",
         "lang.en": "English",
         "lang.tr": "Türkçe",
+        "theme.label": "Appearance",
+        "theme.light": "Light",
+        "theme.dark": "Dark",
         # Sidebar
         "sidebar.upload_heading": "Upload Data File",
         "sidebar.upload_label": "Drop CSV or Excel file",
@@ -105,6 +108,9 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "sidebar.status_raw": "Raw Data",
         "sidebar.report_queue": "Report Queue: {count} / {max_count}",
         "sidebar.reset_btn": "Reset Workspace",
+        "sidebar.clear_cache_btn": "Clear Cache",
+        "sidebar.cache_cleared_toast": "Cache cleared.",
+        "footer.created_by": "Created by",
         # Demo dataset names & descriptions
         "demo.structural.name": "Structural Sensor Logs",
         "demo.structural.desc": "160+ bridge/beam strain-gauge readings with missing values, duplicate rows, comma decimals, padded strings, and mixed timestamps.",
@@ -283,6 +289,9 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "lang.label": "Dil",
         "lang.en": "English",
         "lang.tr": "Türkçe",
+        "theme.label": "Görünüm",
+        "theme.light": "Açık",
+        "theme.dark": "Koyu",
         # Sidebar
         "sidebar.upload_heading": "Veri Dosyası Yükle",
         "sidebar.upload_label": "CSV veya Excel dosyasını sürükleyin",
@@ -305,6 +314,9 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "sidebar.status_raw": "Ham Veri",
         "sidebar.report_queue": "Rapor Kuyruğu: {count} / {max_count}",
         "sidebar.reset_btn": "Çalışma Alanını Sıfırla",
+        "sidebar.clear_cache_btn": "Önbelleği Temizle",
+        "sidebar.cache_cleared_toast": "Önbellek temizlendi.",
+        "footer.created_by": "Geliştirici",
         # Demo dataset names & descriptions
         "demo.structural.name": "Yapısal Sensör Kayıtları",
         "demo.structural.desc": "Eksik değerler, tekrarlayan satırlar, virgüllü ondalıklar, boşluklu metinler ve karışık tarih biçimleri içeren 160+ köprü/kiriş gerinim ölçer kaydı.",

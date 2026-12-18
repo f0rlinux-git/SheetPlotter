@@ -3,7 +3,7 @@
 [![CI](https://github.com/f0rlinux-git/SheetPlotter/actions/workflows/ci.yml/badge.svg)](https://github.com/f0rlinux-git/SheetPlotter/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/f0rlinux-git/SheetPlotter)](https://github.com/f0rlinux-git/SheetPlotter/releases/latest)
 
-# SheetPlotter
+# <img src="assets/logo.svg" alt="SheetPlotter" width="36" height="36" align="absmiddle" /> SheetPlotter
 
 SheetPlotter; dağınık CSV ve Excel tablolarını yerel ortamda incelemek, temizlemek, grafikleştirmek ve A4 PDF raporlarına dönüştürmek için yazdığım bir araçtır. Python, Streamlit, Pandas, Plotly, Matplotlib ve `fpdf2` kullanır; verileriniz bilgisayarınızdan dışarı çıkmaz, buluta hiçbir dosya yüklenmez.
 
@@ -31,6 +31,8 @@ Elime geçen tabloların çoğu temiz veritabanı çıktıları olmuyor. Genelde
   - Her grafiği doğrudan PNG olarak indirebilir veya PDF raporu için en fazla 5 grafik sıraya ekleyebilirsiniz.
 - **İngilizce / Türkçe Arayüz**
   - Kenar çubuğundan dili istediğiniz an değiştirebilirsiniz. Arayüz, temizlik denetim kaydı, grafik etiketleri ve üretilen PDF raporu seçilen dile göre güncellenir.
+- **Açık ve Koyu Mod (Light / Dark Mode)**
+  - Kenar çubuğundan göz yormayan **Açık** ve **Koyu** görünüm modları arasında tek tıkla geçiş yapabilirsiniz; arayüz ve varsayılan grafik teması birlikte uyum sağlar.
 - **Matplotlib Yedekli Unicode A4 PDF Çıktısı**
   - `fpdf2` ile kapak başlığı, özet metrikler, temizlik denetim kaydı ve sıradaki grafikleri içeren çok sayfalı A4 PDF üretir.
   - Matplotlib ile birlikte gelen `DejaVuSans` TrueType yazı tiplerini kaydeder; böylece Türkçe karakterler (`ğ`, `ş`, `ı`, `İ`, `ö`, `ü`, `ç`), `€` ve `R²` simgeleri Linux, macOS ve Windows üzerinde sorunsuz basılır.
@@ -96,7 +98,15 @@ sheetplotter
 
 **Seçenek A — Tek Dosya `.exe` (Python gerekmez)**
 
-[Son GitHub Sürümü](https://github.com/f0rlinux-git/SheetPlotter/releases/latest) sayfasından `SheetPlotter.exe` veya `SheetPlotter-Windows-v1.0.0.zip` dosyasını indirip `SheetPlotter.exe` üzerine çift tıklamanız yeterlidir. Yerelde `http://127.0.0.1:8501` adresinde sunucuyu başlatır ve tarayıcınızı otomatik açar.
+[Son GitHub Sürümü](https://github.com/f0rlinux-git/SheetPlotter/releases/latest) sayfasından `SheetPlotter.exe` veya `SheetPlotter-Windows-v1.1.0.zip` dosyasını indirip `SheetPlotter.exe` üzerine çift tıklamanız yeterlidir. Yerelde `http://127.0.0.1:8501` adresinde sunucuyu başlatır ve tarayıcınızı otomatik açar.
+
+> [!NOTE]
+> **Windows Defender / SmartScreen Uyarısı (Virüs Değildir)**
+>
+> `SheetPlotter.exe` tamamen açık kaynaklıdır ve kesinlikle virüs veya zararlı yazılım **değildir**. Uygulama, ücretli bir EV Kod İmzalama Sertifikası (EV Code Signing Certificate) olmadan PyInstaller ile tek dosya olarak paketlendiği için Windows Defender / SmartScreen *"Windows bilgisayarınızı korudu"* / *"Bilinmeyen yayıncı"* uyarısı gösterebilir.
+>
+> - **Nasıl çalıştırılır:** **Ek bilgi** -> **Yine de çalıştır** adımlarını izleyin.
+> - **Bağımsız doğrulama:** Her GitHub Sürümüne eklenen `SHA256SUMS.txt` dosyasını `Get-FileHash SheetPlotter.exe -Algorithm SHA256` komutuyla karşılaştırabilir, [`.github/workflows/release-windows-exe.yml`](.github/workflows/release-windows-exe.yml) derleme iş akışını inceleyebilir veya doğrudan kaynak koddan çalıştırıp derleyebilirsiniz.
 
 `SheetPlotter.exe` dosyasını yerelde `SheetPlotter Windows Exe/` klasörüne yeniden derlemek için:
 
@@ -114,6 +124,8 @@ cd SheetPlotter
 ```
 
 **Seçenek C — Düzenlenebilir kurulum ve CLI**
+
+```powershell
 .\.venv\Scripts\Activate.ps1
 pip install -e .
 sheetplotter
@@ -141,7 +153,10 @@ SheetPlotter/
 ├── .streamlit/
 │   └── config.toml         # Streamlit tema ve sunucu ayarları
 ├── assets/
-│   └── fonts/              # Figtree yazı tipi CSS ve OFL lisansı
+│   ├── fonts/              # Figtree yazı tipi CSS ve OFL lisansı
+│   ├── logo.ico            # Çok çözünürlüklü Windows uygulama simgesi
+│   ├── logo.png            # 512x512 uygulama simgesi ve favicon
+│   └── logo.svg            # Vektörel marka logosu
 ├── core/
 │   ├── __init__.py
 │   ├── cleaner.py          # Veri profili, temizleyici ve denetim kaydı
@@ -154,6 +169,7 @@ SheetPlotter/
 ├── docs/
 │   └── screenshots/        # Arayüz ekran görüntüleri
 ├── scripts/
+│   ├── generate_logo.py    # Pillow marka görseli üreticisi
 │   ├── run.ps1             # Windows PowerShell başlatıcısı
 │   └── run.sh              # Linux / macOS başlatıcısı
 ├── SheetPlotter Windows Exe/
@@ -177,6 +193,18 @@ SheetPlotter/
 - **Görselleştirme:** Plotly, Matplotlib (statik PNG yedeği)
 - **PDF Üretimi:** `fpdf2` (DejaVuSans Unicode TTF yazı tipleri ile)
 - **Test:** `pytest`
+
+## Güncellemeler
+
+### v1.1.0
+- **Özel Logo ve Windows İkonu:** `SheetPlotter.exe`, tarayıcı sekme ikonu (favicon), kenar çubuğu başlığı ve dokümantasyon için geometrik SheetPlotter logosu (`assets/logo.svg`, `assets/logo.png`, çoklu çözünürlüklü `assets/logo.ico`) eklendi.
+- **Göz Yormayan Koyu Mod:** Kenar çubuğuna Açık / Koyu görünüm seçicisi eklendi; düşük parlamalı koyu arduvaz palet, koyu tema uyumlu tablolar/bileşenler ve otomatik `Modern Koyu` / `Yayın Açık` grafik eşleştirmesi sağlandı.
+- **CMD Başlangıç Ekranı ve ANSI Düzeltmesi:** `SheetPlotter.exe` ve CLI açılış ekranlarına yapımcı bilgisi (`f0rlinux-git`) ile GitHub bağlantıları, pencere başlığı ve bozuk `←[34m` karakterlerini gideren Windows VT100 ANSI desteği eklendi.
+- **Sade Araç Çubuğu ve Arayüz Yerelleştirmesi:** Sağ üstteki İngilizce `Deploy` butonu ve geliştirici menüsü (`toolbarMode = "minimal"`) gizlendi; kenar çubuğuna yerelleştirilmiş `Önbelleği Temizle` butonu ve tıklanabilir `f0rlinux-git` GitHub bağlantısı eklendi.
+- **Windows Defender / SmartScreen Rehberi ve SHA-256 Doğrulama:** İmzasız PyInstaller `.exe` dosyalarının neden SmartScreen uyarısı verdiğini açıklayan TR/EN kılavuzları ve otomatik `SHA256SUMS.txt` sürüm özetleri eklendi.
+
+### v1.0.0
+- İlk sürüm: yerel CSV/Excel okuma, tek tıkla veri temizleme ve denetim kaydı, Matplotlib PNG yedekli 6 Plotly grafik türü, Unicode A4 PDF dışa aktarma, EN/TR arayüz ve tek dosya Windows `.exe`.
 
 ## Lisans
 

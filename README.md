@@ -3,7 +3,7 @@ English | [Türkçe](README.tr.md)
 [![CI](https://github.com/f0rlinux-git/SheetPlotter/actions/workflows/ci.yml/badge.svg)](https://github.com/f0rlinux-git/SheetPlotter/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/f0rlinux-git/SheetPlotter)](https://github.com/f0rlinux-git/SheetPlotter/releases/latest)
 
-# SheetPlotter
+# <img src="assets/logo.svg" alt="SheetPlotter" width="36" height="36" align="absmiddle" /> SheetPlotter
 
 SheetPlotter is a local-first tool for inspecting, cleaning, charting, and turning messy CSV and Excel spreadsheets into A4 PDF reports. Built with Python, Streamlit, Pandas, Plotly, Matplotlib, and `fpdf2`, everything runs on your own machine with zero cloud uploads.
 
@@ -31,6 +31,8 @@ I did not want to upload internal budgets, sensor logs, or client price lists to
   - Download any chart directly as a PNG or queue up to 5 charts for the PDF report.
 - **Bilingual EN / TR Interface**
   - Switch between English and Turkish at any time from the sidebar. The UI, cleaning audit log, chart labels, and generated PDF report all follow the selected language.
+- **Light & Dark Mode**
+  - Switch between low-glare **Light** and **Dark** appearance modes directly from the sidebar; the UI and default chart theme adapt together.
 - **Unicode A4 PDF Export with Matplotlib Fallback**
   - Generates multi-page A4 PDFs with `fpdf2` containing a cover banner, summary metrics, cleaning audit log, and queued charts.
   - Registers Matplotlib's bundled `DejaVuSans` TrueType fonts so Turkish characters (`ğ`, `ş`, `ı`, `İ`, `ö`, `ü`, `ç`), `€`, and `R²` render properly across Linux, macOS, and Windows.
@@ -96,7 +98,15 @@ sheetplotter
 
 **Option A — Standalone `.exe` (No Python required)**
 
-Download `SheetPlotter.exe` or `SheetPlotter-Windows-v1.0.0.zip` from the [latest GitHub Release](https://github.com/f0rlinux-git/SheetPlotter/releases/latest) and double-click `SheetPlotter.exe`. It starts a local server on `http://127.0.0.1:8501` and opens your browser automatically.
+Download `SheetPlotter.exe` or `SheetPlotter-Windows-v1.1.0.zip` from the [latest GitHub Release](https://github.com/f0rlinux-git/SheetPlotter/releases/latest) and double-click `SheetPlotter.exe`. It starts a local server on `http://127.0.0.1:8501` and opens your browser automatically.
+
+> [!NOTE]
+> **Windows Defender / SmartScreen Warning (Not a Virus)**
+>
+> `SheetPlotter.exe` is 100% open-source and is **NOT** a virus or malware. Because it is packaged as a single-file PyInstaller executable without a paid EV Code Signing Certificate, Windows Defender / SmartScreen may display a *"Windows protected your PC"* warning from an *"Unknown publisher"*.
+>
+> - **How to run it:** Click **More info** -> **Run anyway**.
+> - **Independent verification:** Verify the file hash against `SHA256SUMS.txt` attached to every GitHub Release using `Get-FileHash SheetPlotter.exe -Algorithm SHA256`, inspect the build pipeline in [`.github/workflows/release-windows-exe.yml`](.github/workflows/release-windows-exe.yml), or run/build directly from source.
 
 To rebuild `SheetPlotter.exe` locally into `SheetPlotter Windows Exe/`:
 
@@ -114,6 +124,8 @@ cd SheetPlotter
 ```
 
 **Option C — Editable install and CLI**
+
+```powershell
 .\.venv\Scripts\Activate.ps1
 pip install -e .
 sheetplotter
@@ -141,7 +153,10 @@ SheetPlotter/
 ├── .streamlit/
 │   └── config.toml         # Streamlit theme and server config
 ├── assets/
-│   └── fonts/              # Figtree font CSS and OFL license
+│   ├── fonts/              # Figtree font CSS and OFL license
+│   ├── logo.ico            # Multi-resolution Windows app icon
+│   ├── logo.png            # 512x512 app icon and favicon
+│   └── logo.svg            # Vector brand logo
 ├── core/
 │   ├── __init__.py
 │   ├── cleaner.py          # Dataset profiler, cleaner, and audit log
@@ -154,6 +169,7 @@ SheetPlotter/
 ├── docs/
 │   └── screenshots/        # UI screenshots
 ├── scripts/
+│   ├── generate_logo.py    # Pillow brand asset generator
 │   ├── run.ps1             # Windows PowerShell launcher
 │   └── run.sh              # Linux / macOS launcher
 ├── SheetPlotter Windows Exe/
@@ -177,6 +193,18 @@ SheetPlotter/
 - **Visualization:** Plotly, Matplotlib (static PNG fallback)
 - **PDF Generation:** `fpdf2` (with DejaVuSans Unicode TTF fonts)
 - **Testing:** `pytest`
+
+## Changelog
+
+### v1.1.0
+- **Custom Branding & Windows Icon:** Added geometric SheetPlotter logo (`assets/logo.svg`, `assets/logo.png`, multi-resolution `assets/logo.ico`) applied to `SheetPlotter.exe`, the browser favicon, sidebar header, and READMEs.
+- **Eye-Comfort Dark Mode:** Added a Light / Dark appearance switcher in the sidebar with a low-glare slate-ink palette, dark-themed widgets and tables, and automatic Chart Studio theme pairing (`Modern Dark` / `Publication Light`).
+- **CMD Startup Attribution & ANSI Fix:** Updated `SheetPlotter.exe` and CLI startup banners with creator attribution (`f0rlinux-git`) and GitHub links, Windows console title, and VT100 ANSI processing to eliminate garbled terminal escape codes.
+- **Minimal Toolbar & UI Localization:** Hid Streamlit's untranslated top-right `Deploy` button and English developer menu (`toolbarMode = "minimal"`), added a localized `Clear Cache` utility, and added a clickable `f0rlinux-git` GitHub footer link.
+- **Windows Defender / SmartScreen Docs & SHA-256 Checksums:** Added EN/TR reassurance guides explaining why unsigned PyInstaller binaries trigger SmartScreen, plus automated `SHA256SUMS.txt` release checksums.
+
+### v1.0.0
+- Initial release: local-first CSV/Excel ingestion, one-click cleaning & audit log, 6 Plotly chart types with Matplotlib PNG fallback, Unicode A4 PDF export, EN/TR UI, and standalone Windows `.exe`.
 
 ## License
 

@@ -44,8 +44,30 @@ def _open_browser_when_ready(port: int, timeout_seconds: float = 30.0) -> None:
         time.sleep(0.25)
 
 
+def _configure_windows_console() -> None:
+    """Set the Windows console title and enable ANSI virtual terminal processing."""
+    if sys.platform != "win32":
+        return
+    try:
+        import ctypes
+
+        kernel32 = ctypes.windll.kernel32
+        kernel32.SetConsoleTitleW("SheetPlotter \u2014 by f0rlinux-git")
+        enable_vtp = 0x0004
+        for std_handle_id in (-11, -12):
+            handle = kernel32.GetStdHandle(std_handle_id)
+            if handle in (0, -1):
+                continue
+            mode = ctypes.c_uint32()
+            if kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
+                kernel32.SetConsoleMode(handle, mode.value | enable_vtp)
+    except Exception:
+        pass
+
+
 def main() -> int:
     """Boot the embedded Streamlit server and open SheetPlotter in the browser."""
+    _configure_windows_console()
     parser = argparse.ArgumentParser(description="SheetPlotter standalone Windows launcher")
     parser.add_argument("--port", type=int, default=8501, help="Preferred local port (default: 8501)")
     parser.add_argument("--no-browser", action="store_true", help="Do not open a browser automatically")
@@ -64,11 +86,15 @@ def main() -> int:
     port = _find_available_port(args.port)
     no_browser = args.no_browser or os.environ.get("SHEETPLOTTER_NO_BROWSER", "").strip() == "1"
 
-    print("========================================")
-    print("  SheetPlotter (Local Standalone Mode)")
-    print(f"  URL: http://127.0.0.1:{port}")
-    print("  Press Ctrl+C in this window to stop.")
-    print("========================================")
+    print("==================================================")
+    print("  SheetPlotter \u2014 Local Standalone Mode")
+    print("  Created by : f0rlinux-git")
+    print("  GitHub     : https://github.com/f0rlinux-git")
+    print("  Repository : https://github.com/f0rlinux-git/SheetPlotter")
+    print("--------------------------------------------------")
+    print(f"  Local URL  : http://127.0.0.1:{port}")
+    print("  Stop       : Press Ctrl+C in this window")
+    print("==================================================")
 
     if not no_browser:
         threading.Thread(
@@ -88,6 +114,7 @@ def main() -> int:
         "--server.headless=true",
         "--global.developmentMode=false",
         "--browser.gatherUsageStats=false",
+        "--client.toolbarMode=minimal",
     ]
     return int(stcli.main() or 0)
 

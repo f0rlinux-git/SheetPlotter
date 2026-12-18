@@ -126,3 +126,58 @@ def test_no_stale_github_f0rlinux_links_in_readmes():
         assert p.is_file(), f"Missing {rel}"
         text = p.read_text(encoding="utf-8")
         assert "github.com/f0rlinux/" not in text, f"Stale github.com/f0rlinux/ URL in {rel}"
+
+
+def test_brand_logo_assets_exist_and_ico_multiresolution():
+    from PIL import Image
+
+    svg = ROOT / "assets" / "logo.svg"
+    png = ROOT / "assets" / "logo.png"
+    ico = ROOT / "assets" / "logo.ico"
+    assert svg.is_file()
+    assert png.is_file()
+    assert ico.is_file()
+
+    with Image.open(ico) as img:
+        sizes = img.info.get("sizes", set())
+        assert len(sizes) > 1, f"Expected multi-resolution ICO, got sizes={sizes}"
+        assert (256, 256) in sizes, f"Expected 256x256 frame in logo.ico, got sizes={sizes}"
+
+
+def test_windows_launcher_branding_and_minimal_toolbar():
+    launcher = ROOT / "SheetPlotter Windows Exe" / "launcher.py"
+    assert launcher.is_file()
+    text = launcher.read_text(encoding="utf-8")
+    assert "f0rlinux-git" in text
+    assert "https://github.com/f0rlinux-git" in text
+    assert "--client.toolbarMode=minimal" in text
+
+
+def test_build_exe_passes_logo_icon():
+    build_exe = ROOT / "SheetPlotter Windows Exe" / "build_exe.py"
+    assert build_exe.is_file()
+    text = build_exe.read_text(encoding="utf-8")
+    assert "--icon" in text
+    assert "logo.ico" in text
+
+
+def test_streamlit_config_minimal_toolbar():
+    config_path = ROOT / ".streamlit" / "config.toml"
+    assert config_path.is_file()
+    data = tomllib.loads(config_path.read_text(encoding="utf-8"))
+    assert data.get("client", {}).get("toolbarMode") == "minimal"
+
+
+def test_smartscreen_reassurance_and_sha256sums_documented():
+    for rel in (
+        "README.md",
+        "README.tr.md",
+        "SheetPlotter Windows Exe/README.md",
+        ".github/workflows/release-windows-exe.yml",
+    ):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        assert "Windows Defender" in text or "SmartScreen" in text, f"Missing Defender/SmartScreen notice in {rel}"
+
+    workflow_text = (ROOT / ".github/workflows/release-windows-exe.yml").read_text(encoding="utf-8")
+    assert "SHA256SUMS.txt" in workflow_text
+

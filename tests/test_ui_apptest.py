@@ -65,3 +65,39 @@ def test_app_demo_clean_charts_and_pdf_flow():
     at.radio(key="lang_selector").set_value("tr").run()
     assert not at.exception
     assert any(b.label == t("export.generate_pdf_btn", "tr") for b in at.button)
+
+
+def test_app_theme_switch_clear_cache_and_author_footer():
+    at = AppTest.from_file(APP_PATH, default_timeout=30)
+    at.run()
+    assert not at.exception
+
+    # Confirm author footer appears in sidebar markdown
+    sidebar_md = "\n".join(m.value for m in at.sidebar.markdown)
+    assert "f0rlinux-git" in sidebar_md
+    assert "https://github.com/f0rlinux-git" in sidebar_md
+
+    # Switch theme light -> dark -> light in EN
+    at.radio(key="theme_selector").set_value("dark").run()
+    assert not at.exception
+    assert at.session_state["ui_theme"] == "dark"
+    at.radio(key="theme_selector").set_value("light").run()
+    assert not at.exception
+    assert at.session_state["ui_theme"] == "light"
+
+    # Click clear_cache_btn in EN
+    at.button(key="clear_cache_btn").click().run()
+    assert not at.exception
+
+    # Switch to TR and test theme switch + clear_cache_btn
+    at.radio(key="lang_selector").set_value("tr").run()
+    assert not at.exception
+    at.radio(key="theme_selector").set_value("dark").run()
+    assert not at.exception
+    assert at.session_state["ui_theme"] == "dark"
+    at.radio(key="theme_selector").set_value("light").run()
+    assert not at.exception
+    assert at.session_state["ui_theme"] == "light"
+
+    at.button(key="clear_cache_btn").click().run()
+    assert not at.exception

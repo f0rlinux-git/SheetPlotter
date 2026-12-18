@@ -14,6 +14,7 @@ def main() -> int:
         print(f"Error: Could not find Streamlit entrypoint at {app_path}", file=sys.stderr)
         return 1
 
+    print("SheetPlotter \u2014 Created by f0rlinux-git (https://github.com/f0rlinux-git)")
     cmd = [sys.executable, "-m", "streamlit", "run", str(app_path), *sys.argv[1:]]
     result = subprocess.run(cmd, check=False)
     return int(result.returncode)
