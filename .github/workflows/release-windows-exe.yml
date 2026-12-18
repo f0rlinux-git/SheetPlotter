@@ -18,7 +18,9 @@ jobs:
   build-and-release:
     name: Build & Publish Windows Standalone
     runs-on: windows-latest
-    shell: pwsh
+    defaults:
+      run:
+        shell: pwsh
 
     steps:
       - name: Check out repository
@@ -100,17 +102,17 @@ jobs:
       - name: Write release notes
         run: |
           $tag = "${{ steps.meta.outputs.tag }}"
-          @"
-          ## SheetPlotter $tag — Windows Standalone
-
-          ### English
-          - **``SheetPlotter.exe``**: Standalone single-file Windows executable (no Python installation required). Double-click to launch locally at ``http://127.0.0.1:8501``.
-          - **``SheetPlotter-Windows-$tag.zip``**: Packaged archive containing ``SheetPlotter.exe``, ``README.md``, and ``LICENSE``.
-
-          ### Türkçe
-          - **``SheetPlotter.exe``**: Python kurulumu gerektirmeyen tek dosyalık Windows uygulaması. Çift tıklayarak ``http://127.0.0.1:8501`` adresinde yerel olarak başlatabilirsiniz.
-          - **``SheetPlotter-Windows-$tag.zip``**: ``SheetPlotter.exe``, ``README.md`` ve ``LICENSE`` dosyalarını içeren sıkıştırılmış paket.
-          "@ | Set-Content -Path "release_notes.md" -Encoding UTF8
+          @(
+            "## SheetPlotter $tag — Windows Standalone"
+            ""
+            "### English"
+            "- **``SheetPlotter.exe``**: Standalone single-file Windows executable (no Python installation required). Double-click to launch locally at ``http://127.0.0.1:8501``."
+            "- **``SheetPlotter-Windows-$tag.zip``**: Packaged archive containing ``SheetPlotter.exe``, ``README.md``, and ``LICENSE``."
+            ""
+            "### Türkçe"
+            "- **``SheetPlotter.exe``**: Python kurulumu gerektirmeyen tek dosyalık Windows uygulaması. Çift tıklayarak ``http://127.0.0.1:8501`` adresinde yerel olarak başlatabilirsiniz."
+            "- **``SheetPlotter-Windows-$tag.zip``**: ``SheetPlotter.exe``, ``README.md`` ve ``LICENSE`` dosyalarını içeren sıkıştırılmış paket."
+          ) | Set-Content -Path "release_notes.md" -Encoding UTF8
 
       - name: Publish GitHub Release
         env:
